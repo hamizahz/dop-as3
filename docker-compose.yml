@@ -1,0 +1,53 @@
+services:
+  dadtgroup11app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "dadtgroup04"
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./laravel:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/sites-available/default
+    ports:
+      - "8080:80"
+    networks:
+      - devops
+    depends_on:
+      - mysqldbcontainer
+
+  mysqldbcontainer:
+    image: mysql:8.0
+    container_name: mysqldbcontainer
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: dadtgroup04
+      MYSQL_DATABASE: dop-as3
+      MYSQL_USER: amalhani
+      MYSQL_PASSWORD: dadtgroup_04
+    volumes:
+      - mysqldbdatavolume:/var/lib/mysql
+    networks:
+      - devops
+    ports:
+      - "33060:3306"
+
+  rediscontainer:
+    image: redis:latest
+    container_name: rediscontainer
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdatavolume:/data
+    networks:
+      - devops
+
+volumes:
+  mysqldbdatavolume:
+    name: mysqldbdatavolume
+  redisdatavolume:
+    name: redisdatavolume
+
+networks:
+  devops:
+    name: devops
